@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register — Thermal Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+    <style>
+        .auth-container {
+            max-width: 400px;
+            margin: 80px auto;
+            padding: 2rem;
+            background: #1e1e2e;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+        }
+        .auth-container h2 { margin-bottom: 1.5rem; text-align: center; }
+        .auth-container label { display: block; margin-bottom: 0.3rem; font-size: 0.9rem; }
+        .auth-container input {
+            width: 100%;
+            padding: 0.6rem 0.8rem;
+            margin-bottom: 1rem;
+            border: 1px solid #444;
+            border-radius: 6px;
+            background: #2a2a3e;
+            color: #fff;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .auth-container button {
+            width: 100%;
+            padding: 0.7rem;
+            background: #5e81f4;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+        .auth-container button:hover { background: #4a6ad4; }
+        .auth-container .link { text-align: center; margin-top: 1rem; font-size: 0.9rem; }
+        .auth-container .link a { color: #5e81f4; text-decoration: none; }
+        #error-msg { color: #e74c3c; text-align: center; margin-bottom: 0.8rem; display: none; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <h2>Create Account</h2>
+        <p id="error-msg"></p>
+        <form id="register-form">
+            <label for="username">Username</label>
+            <input type="text" id="username" name="username" required autocomplete="username">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required autocomplete="new-password">
+            <button type="submit">Register</button>
+        </form>
+        <div class="link">Already have an account? <a href="/login">Login</a></div>
+    </div>
+    <script>
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('error-msg');
+            errEl.style.display = 'none';
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password }),
+                });
+                if (res.ok) {
+                    window.location.href = '/';
+                } else {
+                    let msg = 'Registration failed';
+                    try { msg = (await res.json()).detail || msg; } catch (_) {}
+                    errEl.textContent = msg;
+                    errEl.style.display = 'block';
+                }
+            } catch (err) {
+                errEl.textContent = 'Network error — please try again';
+                errEl.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>

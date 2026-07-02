@@ -1,0 +1,15 @@
+[project]
+name = "tech7-server"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "mysql-connector-python",
+    "python-dotenv",
+    "jinja2",
+    "paho-mqtt",
+    "requests",
+    "bcrypt",
+    "httpx>=0.28.1",
+]
